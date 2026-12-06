@@ -65,10 +65,9 @@ def update():
     new_x = head_x + dx
     new_y = head_y + dy
 
-    # 壁にぶつかったらゲームオーバー
-    if new_x < 0 or new_x >= GRID_W or new_y < 0 or new_y >= GRID_H:
-        game_over = True
-        return
+    # 画面の端を越えたら、反対側の端に移動する
+    new_x %= GRID_W
+    new_y %= GRID_H
 
     # 自分の体にぶつかったらゲームオーバー
     if (new_x, new_y) in snake:
@@ -87,7 +86,6 @@ def update():
     else:
         # 何も食べていないので、しっぽを削除して長さを保つ
         snake.pop()
-
 
 def draw():
     pyxel.cls(0)
