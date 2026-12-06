@@ -11,6 +11,8 @@ CELL = 8  # 1マスの大きさ（8x8）
 GRID_W = W // CELL  # 20
 GRID_H = H // CELL  # 15
 
+score=0
+
 # スネークの初期状態（マス単位で管理）
 snake = [(10, 7), (9, 7), (8, 7)]  # (x, y) のタプルのリスト
 dx = 1  # 移動方向（x）
@@ -37,7 +39,7 @@ def place_food():
 
 
 def update():
-    global dx, dy, last_move_time, game_over
+    global dx, dy, last_move_time, game_over, score
 
     # 方向転換（逆走は不可にしている）
     if pyxel.btnp(pyxel.KEY_LEFT) and dx != 1:
@@ -49,10 +51,11 @@ def update():
     if pyxel.btnp(pyxel.KEY_DOWN) and dy != -1:
         dx, dy = 0, 1
 
-    now = time.time()
+    now = time.time()   
 
-    # 0.2秒毎に1マス進む
-    if now - last_move_time < 0.2:
+    move_interval = max(0.05, 0.2 - (score // 10) * 0.02)
+
+    if now - last_move_time < move_interval:
         return
     
     last_move_time = now
@@ -77,8 +80,10 @@ def update():
 
     # エサを食べたかどうか
     if (new_x, new_y) == food:
+        score+=1
         # 体を伸ばす
         place_food()
+
     else:
         # 何も食べていないので、しっぽを削除して長さを保つ
         snake.pop()
@@ -96,6 +101,7 @@ def draw():
         color = 11 if i == 0 else 7  # 頭だけ色を変える
         pyxel.rect(x * CELL, y * CELL, CELL, CELL, color)
 
+    pyxel.text(3, 3, f"Score: {score}", 7)
 
 # ゲーム開始
 pyxel.init(W, H, title="Snake Sample")
